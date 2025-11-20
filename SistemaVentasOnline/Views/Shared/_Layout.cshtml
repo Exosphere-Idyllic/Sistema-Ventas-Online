@@ -1,0 +1,112 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Sistema de Ventas</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        body {
+            padding-top: 70px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-inverse navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-collapse">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                @Html.ActionLink("Sistema de Ventas", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            </div>
+            <div class="collapse navbar-collapse" id="navbar-collapse">
+                <ul class="nav navbar-nav">
+                    <li>@Html.ActionLink("Inicio", "Index", "Home")</li>
+                    <li>@Html.ActionLink("Catálogo", "Index", "Catalogo")</li>
+
+                    @if (Request.IsAuthenticated)
+                    {
+                        if (User.IsInRole("Administrador"))
+                        {
+                            <li>@Html.ActionLink("Productos", "Index", "Productos")</li>
+                        }
+
+                        if (User.IsInRole("Administrador") || User.IsInRole("Vendedor"))
+                        {
+                            <li class="dropdown">
+                                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button">
+                                    Ventas <span class="caret"></span>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>@Html.ActionLink("Nueva Venta", "Create", "Ventas")</li>
+                                    <li>@Html.ActionLink("Lista de Ventas", "Index", "Ventas")</li>
+                                </ul>
+                            </li>
+                        }
+                    }
+                </ul>
+
+                @* Menú de usuario *@
+                @if (Request.IsAuthenticated)
+                {
+                    <ul class="nav navbar-nav navbar-right">
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button">
+                                @if (User.IsInRole("Administrador"))
+                                {
+                                    <span class="label label-danger">Admin</span>
+                                }
+                                else if (User.IsInRole("Vendedor"))
+                                {
+                                    <span class="label label-success">Vendedor</span>
+                                }
+                                else if (User.IsInRole("Cliente"))
+                                {
+                                    <span class="label label-primary">Cliente</span>
+                                }
+                                <strong> @User.Identity.Name</strong> <span class="caret"></span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>@Html.ActionLink("Mi Cuenta", "Index", "Manage")</li>
+                                <li role="separator" class="divider"></li>
+                                <li>
+                                    <a href="javascript:void(0);" onclick="document.getElementById('logoutForm').submit();">
+                                        <span class="glyphicon glyphicon-log-out"></span> Cerrar sesión
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <form id="logoutForm" action="@Url.Action("LogOff", "Account")" method="post" style="display:none;">
+                        @Html.AntiForgeryToken()
+                    </form>
+                }
+                else
+                {
+                    <ul class="nav navbar-nav navbar-right">
+                        <li>@Html.ActionLink("Registrarse", "Register", "Account")</li>
+                        <li>@Html.ActionLink("Iniciar sesión", "Login", "Account")</li>
+                    </ul>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - Sistema de Ventas en Línea</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

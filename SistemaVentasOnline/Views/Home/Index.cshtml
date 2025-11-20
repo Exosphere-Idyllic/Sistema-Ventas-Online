@@ -1,0 +1,157 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+
+<div class="jumbotron">
+    <h1>Sistema de Ventas en Línea</h1>
+    <p class="lead">Bienvenido a nuestro sistema de gestión de ventas. Administra productos, registra ventas y gestiona tu inventario de manera eficiente.</p>
+
+    @if (!Request.IsAuthenticated)
+    {
+        <p>
+            <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-lg">
+                <span class="glyphicon glyphicon-user"></span> Registrarse
+            </a>
+            <a href="@Url.Action("Login", "Account")" class="btn btn-success btn-lg">
+                <span class="glyphicon glyphicon-log-in"></span> Iniciar Sesión
+            </a>
+        </p>
+    }
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">
+                    <span class="glyphicon glyphicon-shopping-cart"></span> Catálogo de Productos
+                </h3>
+            </div>
+            <div class="panel-body">
+                <p>Explora nuestro catálogo completo de productos disponibles con información detallada de precios y stock.</p>
+                <p>
+                    <a class="btn btn-primary" href="@Url.Action("Index", "Catalogo")">
+                        Ver Catálogo <span class="glyphicon glyphicon-chevron-right"></span>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    @if (Request.IsAuthenticated && (User.IsInRole("Administrador") || User.IsInRole("Vendedor")))
+    {
+        <div class="col-md-4">
+            <div class="panel panel-success">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-usd"></span> Gestión de Ventas
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <p>Registra nuevas ventas y consulta el historial de transacciones realizadas en el sistema.</p>
+                    <p>
+                        <a class="btn btn-success" href="@Url.Action("Create", "Ventas")">
+                            Nueva Venta <span class="glyphicon glyphicon-chevron-right"></span>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Request.IsAuthenticated && User.IsInRole("Administrador"))
+    {
+        <div class="col-md-4">
+            <div class="panel panel-warning">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-tags"></span> Administración de Productos
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <p>Crea, edita y administra el catálogo completo de productos del sistema.</p>
+                    <p>
+                        <a class="btn btn-warning" href="@Url.Action("Index", "Productos")">
+                            Gestionar Productos <span class="glyphicon glyphicon-chevron-right"></span>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Request.IsAuthenticated)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="well well-lg">
+                <h3>
+                    <span class="glyphicon glyphicon-user"></span>
+                    Bienvenido, <strong>@User.Identity.Name</strong>
+                </h3>
+                <p>
+                    <strong>Rol actual:</strong>
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <span class="label label-danger" style="font-size: 14px;">ADMINISTRADOR</span>
+                        <span class="text-muted"> - Tienes acceso completo al sistema</span>
+                    }
+                    else if (User.IsInRole("Vendedor"))
+                    {
+                        <span class="label label-success" style="font-size: 14px;">VENDEDOR</span>
+                        <span class="text-muted"> - Puedes registrar y consultar ventas</span>
+                    }
+                    else if (User.IsInRole("Cliente"))
+                    {
+                        <span class="label label-primary" style="font-size: 14px;">CLIENTE</span>
+                        <span class="text-muted"> - Puedes explorar el catálogo de productos</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <span class="glyphicon glyphicon-info-sign"></span> Usuarios de Prueba
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <p>Puedes iniciar sesión con las siguientes credenciales de prueba:</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h4><span class="label label-danger">Administrador</span></h4>
+                            <p>
+                                <strong>Email:</strong> admin@sistema.com<br />
+                                <strong>Contraseña:</strong> Admin123!
+                            </p>
+                            <p class="text-muted">Acceso completo al sistema</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h4><span class="label label-success">Vendedor</span></h4>
+                            <p>
+                                <strong>Email:</strong> vendedor@sistema.com<br />
+                                <strong>Contraseña:</strong> Vendedor123!
+                            </p>
+                            <p class="text-muted">Puede registrar y consultar ventas</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h4><span class="label label-primary">Cliente</span></h4>
+                            <p>
+                                <strong>Email:</strong> cliente@sistema.com<br />
+                                <strong>Contraseña:</strong> Cliente123!
+                            </p>
+                            <p class="text-muted">Puede explorar el catálogo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

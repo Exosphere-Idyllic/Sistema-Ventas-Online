@@ -1,0 +1,53 @@
+@model SistemaVentasOnline.Models.Producto
+
+@{
+    ViewBag.Title = "Detalles del Producto";
+}
+
+<h2>@ViewBag.Title</h2>
+
+<div>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>@Html.DisplayNameFor(model => model.Nombre)</dt>
+        <dd>@Html.DisplayFor(model => model.Nombre)</dd>
+
+        <dt>@Html.DisplayNameFor(model => model.Precio)</dt>
+        <dd>@Html.DisplayFor(model => model.Precio)</dd>
+
+        <dt>@Html.DisplayNameFor(model => model.Stock)</dt>
+        <dd>
+            @if (Model.Stock > 0)
+            {
+                <span class="label label-success">@Model.Stock unidades disponibles</span>
+            }
+            else
+            {
+                <span class="label label-danger">Sin stock</span>
+            }
+        </dd>
+
+        <dt>@Html.DisplayNameFor(model => model.Descripcion)</dt>
+        <dd>@Html.DisplayFor(model => model.Descripcion)</dd>
+
+        <dt>@Html.DisplayNameFor(model => model.FechaRegistro)</dt>
+        <dd>@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+
+        <dt>@Html.DisplayNameFor(model => model.Activo)</dt>
+        <dd>
+            @if (Model.Activo)
+            {
+                <span class="label label-success">Activo</span>
+            }
+            else
+            {
+                <span class="label label-danger">Inactivo</span>
+            }
+        </dd>
+    </dl>
+</div>
+
+<p>
+    @Html.ActionLink("Editar", "Edit", new { id = Model.ProductoId }, new { @class = "btn btn-warning" })
+    @Html.ActionLink("Volver al Listado", "Index", null, new { @class = "btn btn-default" })
+</p>

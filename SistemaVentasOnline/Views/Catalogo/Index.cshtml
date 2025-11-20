@@ -1,0 +1,103 @@
+@model IEnumerable<SistemaVentasOnline.Models.Producto>
+
+@{
+    ViewBag.Title = "Catálogo de Productos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="jumbotron">
+    <h1>Bienvenido a nuestra Tienda</h1>
+    <p class="lead">Explore nuestro catálogo completo de productos</p>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title"><i class="glyphicon glyphicon-search"></i> Buscar Productos</h3>
+            </div>
+            <div class="panel-body">
+                @using (Html.BeginForm("Index", "Catalogo", FormMethod.Get, new { @class = "form-inline" }))
+                {
+                    <div class="form-group">
+                        <label for="buscar">Buscar:</label>
+                        <input type="text" name="buscar" class="form-control" value="@ViewBag.Buscar" placeholder="Nombre o descripción" style="width: 250px;" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="precioMin">Precio Min:</label>
+                        <input type="number" name="precioMin" class="form-control" value="@ViewBag.PrecioMin" placeholder="0.00" step="0.01" style="width: 120px;" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="precioMax">Precio Max:</label>
+                        <input type="number" name="precioMax" class="form-control" value="@ViewBag.PrecioMax" placeholder="0.00" step="0.01" style="width: 120px;" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="glyphicon glyphicon-search"></i> Buscar
+                    </button>
+
+                    <a href="@Url.Action("Index", "Catalogo")" class="btn btn-default">
+                        <i class="glyphicon glyphicon-remove"></i> Limpiar
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @if (Model.Any())
+    {
+        foreach (var producto in Model)
+        {
+            <div class="col-sm-6 col-md-4">
+                <div class="thumbnail" style="min-height: 380px;">
+                    <div style="height: 200px; background-color: #f5f5f5; display: flex; align-items: center; justify-content: center;">
+                        <i class="glyphicon glyphicon-picture" style="font-size: 80px; color: #ccc;"></i>
+                    </div>
+                    <div class="caption">
+                        <h3>@producto.Nombre</h3>
+                        <p>
+                            @(producto.Descripcion != null && producto.Descripcion.Length > 100
+                            ? producto.Descripcion.Substring(0, 100) + "..."
+                            : producto.Descripcion)
+                        </p>
+                        <p>
+                            <strong class="text-primary" style="font-size: 24px;">@producto.Precio.ToString("C2")</strong>
+                        </p>
+                        <p>
+                            @if (producto.Stock > 0)
+                            {
+                                <span class="label label-success">
+                                    <i class="glyphicon glyphicon-ok"></i> Disponible (@producto.Stock en stock)
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="label label-danger">
+                                    <i class="glyphicon glyphicon-remove"></i> Agotado
+                                </span>
+                            }
+                        </p>
+                        <p>
+                            <a href="@Url.Action("Detalle", "Catalogo", new { id = producto.ProductoId })" class="btn btn-primary btn-block">
+                                <i class="glyphicon glyphicon-eye-open"></i> Ver Detalles
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-md-12">
+            <div class="alert alert-warning" role="alert">
+                <h4><i class="glyphicon glyphicon-info-sign"></i> No se encontraron productos</h4>
+                <p>No hay productos que coincidan con tu búsqueda. Intenta con otros criterios.</p>
+            </div>
+        </div>
+    }
+</div>

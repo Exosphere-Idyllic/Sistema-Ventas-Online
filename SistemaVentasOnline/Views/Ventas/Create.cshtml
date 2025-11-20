@@ -1,0 +1,139 @@
+﻿@model SistemaVentasOnline.Models.CrearVentaViewModel
+
+@{
+    ViewBag.Title = "Registrar Nueva Venta";
+}
+
+<h2>@ViewBag.Title</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Seleccione los productos</h3>
+            </div>
+            <div class="panel-body">
+                <table class="table table-striped" id="tablaProductos">
+                    <thead>
+                        <tr>
+                            <th>Seleccionar</th>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Stock Disponible</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Items.Count; i++)
+                        {
+                            <tr class="item-row">
+                                @Html.HiddenFor(m => m.Items[i].ProductoId)
+                                @Html.HiddenFor(m => m.Items[i].ProductoNombre)
+                                @Html.HiddenFor(m => m.Items[i].Precio)
+                                @Html.HiddenFor(m => m.Items[i].StockDisponible)
+
+                                <td class="text-center">
+                                    @Html.CheckBoxFor(m => m.Items[i].Seleccionado, new { @class = "chk-seleccionar" })
+                                </td>
+                                <td>@Model.Items[i].ProductoNombre</td>
+                                <td>@Model.Items[i].Precio.ToString("C2")</td>
+                                <td class="text-center">
+                                    <span class="label label-info">@Model.Items[i].StockDisponible</span>
+                                </td>
+                                <td>
+                                    @Html.TextBoxFor(m => m.Items[i].Cantidad, new
+                                    {
+                                        @class = "form-control input-sm txt-cantidad",
+                                        type = "number",
+                                        min = "0",
+                                        max = Model.Items[i].StockDisponible,
+                                        style = "width: 100px;",
+                                        data_precio = Model.Items[i].Precio,
+                                        data_stock = Model.Items[i].StockDisponible
+                                    })
+                                    @Html.ValidationMessageFor(m => m.Items[i].Cantidad, "", new { @class = "text-danger" })
+                                </td>
+                                <td class="subtotal-cell">
+                                    <strong>$0.00</strong>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="text-right"><strong>TOTAL:</strong></td>
+                            <td>
+                                <h4 id="totalVenta" class="text-primary"><strong>$0.00</strong></h4>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-12">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="glyphicon glyphicon-ok"></i> Registrar Venta
+                </button>
+                @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-default btn-lg" })
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script type="text/javascript">
+        $(document).ready(function () {
+            function calcularSubtotal(row) {
+                var cantidad = parseInt($(row).find('.txt-cantidad').val()) || 0;
+                var precio = parseFloat($(row).find('.txt-cantidad').data('precio')) || 0;
+                var subtotal = cantidad * precio;
+                $(row).find('.subtotal-cell strong').text('$' + subtotal.toFixed(2));
+                return subtotal;
+            }
+
+            function calcularTotal() {
+                var total = 0;
+                $('.item-row').each(function () {
+                    var chk = $(this).find('.chk-seleccionar');
+                    if (chk.is(':checked')) {
+                        total += calcularSubtotal(this);
+                    }
+                });
+                $('#totalVenta strong').text('$' + total.toFixed(2));
+            }
+
+            $('.txt-cantidad').on('input', function () {
+                var max = parseInt($(this).data('stock'));
+                var val = parseInt($(this).val()) || 0;
+
+                if (val > max) {
+                    $(this).val(max);
+                    alert('La cantidad no puede exceder el stock disponible (' + max + ')');
+                }
+
+                var row = $(this).closest('.item-row');
+                row.find('.chk-seleccionar').prop('checked', val > 0);
+                calcularTotal();
+            });
+
+            $('.chk-seleccionar').on('change', function () {
+                if (!$(this).is(':checked')) {
+                    $(this).closest('.item-row').find('.txt-cantidad').val(0);
+                }
+                calcularTotal();
+            });
+
+            // Calcular inicial
+            calcularTotal();
+        });
+    </script>
+}

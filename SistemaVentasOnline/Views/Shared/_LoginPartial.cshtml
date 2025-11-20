@@ -1,0 +1,54 @@
+﻿@using Microsoft.AspNet.Identity
+
+@if (Request.IsAuthenticated)
+{
+    <ul class="nav navbar-nav navbar-right">
+        <li class="dropdown">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                @if (User.IsInRole("Administrador"))
+                {
+                    <span class="label label-danger">Administrador</span>
+                }
+                else if (User.IsInRole("Vendedor"))
+                {
+                    <span class="label label-success">Vendedor</span>
+                }
+                else if (User.IsInRole("Cliente"))
+                {
+                    <span class="label label-primary">Cliente</span>
+                }
+                else
+                {
+                    <span class="label label-default">Usuario</span>
+                }
+                <strong> @User.Identity.GetUserName()</strong> <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+                <li>
+                    @Html.ActionLink("Mi Cuenta", "Index", "Manage", routeValues: null, htmlAttributes: new { title = "Administrar cuenta" })
+                </li>
+                <li role="separator" class="divider"></li>
+                <li>
+                    <a href="#" onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+                        <span class="glyphicon glyphicon-log-out"></span> Cerrar sesión
+                    </a>
+                </li>
+            </ul>
+        </li>
+    </ul>
+}
+
+@if (Request.IsAuthenticated)
+{
+    using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", style = "display:none;" }))
+    {
+        @Html.AntiForgeryToken()
+    }
+}
+else
+{
+    <ul class="nav navbar-nav navbar-right">
+        <li>@Html.ActionLink("Registrarse", "Register", "Account", routeValues: null, htmlAttributes: new { id = "registerLink" })</li>
+        <li>@Html.ActionLink("Iniciar sesión", "Login", "Account", routeValues: null, htmlAttributes: new { id = "loginLink" })</li>
+    </ul>
+}
